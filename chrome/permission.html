@@ -1,0 +1,16 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Whip-code: allow the microphone</title>
+<style>
+  body { font: 15px/1.5 system-ui, sans-serif; max-width: 34em; margin: 4em auto; padding: 0 1em; color: #2E2A33; }
+  button { font: inherit; padding: .6em 1.2em; border-radius: 8px; border: 0; background: #D97757; color: white; cursor: pointer; }
+  #status { margin-top: 1em; }
+</style>
+<h1>Clap to crack the whip</h1>
+<p>Whip-code listens to your microphone for one thing: a clap. Sound is only
+measured for loudness, in memory, inside this extension. Nothing is recorded,
+saved or sent anywhere, and claude.ai gets no access to your microphone.</p>
+<p>The microphone is only open while the whip is shown and clap listening is on.</p>
+<button id="allow">Allow the microphone</button>
+<p id="status"></p>
+<script src="permission.js"></script>

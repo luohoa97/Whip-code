@@ -4,6 +4,14 @@ A cross-platform fork of [sallamabubakr-lab/clap-whip](https://github.com/sallam
 Same mod, same pixel art. The only change is the clap listener, which now
 runs on Linux (Wayland and X11) and Windows as well as macOS.
 
+It comes in three pieces that share the same art and clap detector:
+
+| Piece | Whips Claude in | Folder |
+| --- | --- | --- |
+| Claude Code plugin | Claude Code: terminal and the desktop app's Code tab, on macOS, Linux and Windows | the repo itself |
+| Chrome extension | claude.ai in any Chromium browser, on any OS | `chrome/` |
+| GNOME extension | any focused Claude window on GNOME | `gnome/` |
+
 A mod for Claude. Two pixel characters live above your prompt: the Claude
 character on the left and a taskmaster with a whip on the right. Clap your
 hands and the taskmaster cracks the whip. **CRACK!** Claude jumps and says
@@ -49,6 +57,30 @@ your own computer. Where no microphone can be opened, the taskmaster's sign
 says **TYPE /WHIP** and you crack the whip by typing `/whip`.
 
 A terminal cannot draw pictures, so it shows a line of text when the whip cracks.
+
+## Chrome: the whip on claude.ai
+
+`chrome/` is a Chrome extension (Chrome, Edge, Brave, any Chromium browser) that
+floats the same animated strip a few pixels above the prompt box on every
+claude.ai page: chats, projects, and Claude Code on the web. It reads the page
+to find the box, so it sits exactly on top of it and follows it as it grows,
+moves or re-renders. It never takes a click; everything passes through.
+
+- **Click** the toolbar icon to show or hide the whip.
+- **Right-click** it for Crack!, Listen for claps, and clap sensitivity.
+- **Alt+Shift+W** cracks the whip.
+- While Claude is answering, the critter says WORKING... and bobs faster.
+
+Clap listening asks for the microphone once, on the extension's own page, so
+claude.ai never gets access to it. The microphone is only open while the whip
+is shown and listening is on. Sound is only measured for loudness, in memory.
+
+Install it: open `chrome://extensions`, switch on **Developer mode**, click
+**Load unpacked**, and pick the `chrome` folder of this repo.
+
+`node chrome/tools/build.mjs` rebuilds `chrome/art.js` from `hooks/art.ts` (so
+the browser draws exactly what the plugin draws), and
+`node chrome/tools/selftest.mjs` runs the clap detector's self test.
 
 ## GNOME: the whip over any Claude window
 
