@@ -1,0 +1,16 @@
+[package]
+name = "clapd"
+version = "1.0.0"
+edition = "2021"
+description = "Clap listener for the Whip-code mod: hears a clap on the microphone and says so on stdout."
+license = "MIT"
+
+[dependencies]
+cpal = "0.18.2"
+
+[profile.release]
+opt-level = 3
+lto = true
+codegen-units = 1
+strip = true
+panic = "abort"

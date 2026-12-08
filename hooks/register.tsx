@@ -37,7 +37,10 @@ async function helper($: EngineInterface, args: string[]): Promise<string[]> {
     if (env.CLAUDE_PLUGIN_ROOT) {
       const session = env.CLAUDE_CODE_SESSION_ID ? ['--session', env.CLAUDE_CODE_SESSION_ID] : []
 
-      return [`${env.CLAUDE_PLUGIN_ROOT}/helper/clapd`, ...args, ...session]
+      // Windows cannot run the shell script that picks a build, so it gets its own file.
+      const listener = env.OS === 'Windows_NT' ? 'clapd.exe' : 'clapd'
+
+      return [`${env.CLAUDE_PLUGIN_ROOT}/helper/${listener}`, ...args, ...session]
     }
   } catch {
     // Fall through to the installed folder.
@@ -67,7 +70,7 @@ async function listen($: EngineInterface) {
         else if (line === 'DENIED') {
           await update($, status, () => 'denied' as Status)
           $.ui.toast(
-            'Clap whip: macOS is blocking the microphone. Allow Claude under System Settings > Privacy & Security > Microphone.',
+            'Clap whip: the microphone is blocked or missing. On a Mac, allow Claude under System Settings > Privacy & Security > Microphone; on Windows, under Settings > Privacy & security > Microphone.',
             { timeoutMs: 12000 },
           )
         }
@@ -76,15 +79,15 @@ async function listen($: EngineInterface) {
   } catch {
     // No listener here: handled below.
   }
-  // Where the listener cannot run (a chat or Cowork session, which has no
-  // microphone, or a computer that is not a Mac) the whip is cracked by hand.
+  // Where the listener cannot run (no microphone, or no build for this
+  // computer) the whip is cracked by hand.
   if (!hasStarted) {
     await update($, status, () => 'manual' as Status)
   }
 }
 
 const NO_LISTENER =
-  'Clap listening needs Claude Code on a Mac, where the mod can hear the microphone. Here, /whip cracks the whip by hand.'
+  'Clap listening needs Claude Code on your own Mac, Linux or Windows computer, where the mod can hear the microphone. Here, /whip cracks the whip by hand.'
 
 export const register: Register = on => {
   on('session.start', async ($, e, next) => {
