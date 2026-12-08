@@ -84,7 +84,7 @@ the browser draws exactly what the plugin draws), and
 
 ## GNOME: the whip over any Claude window
 
-On GNOME (45 to 50, Wayland or X11) there is also an extension in
+On GNOME (45 to 51, Wayland or X11) there is also an extension in
 `gnome/whip-code@luohoa97.github.io`. It shows the same pixel strip as an
 overlay above the prompt of whichever Claude window is focused: Claude Code in
 a terminal, the Claude desktop app, or claude.ai in a browser.
