@@ -1,0 +1,7 @@
+{
+  "uuid": "whip-code@luohoa97.github.io",
+  "name": "Whip-code",
+  "description": "Clap and a pixel taskmaster cracks the whip above the prompt of whichever Claude window is focused: Claude Code in a terminal, the Claude desktop app, or claude.ai in a browser. Left-click the panel icon to show or hide it. Nothing is recorded or sent anywhere.",
+  "shell-version": ["45", "46", "47", "48", "49", "50"],
+  "url": "https://github.com/luohoa97/Whip-code"
+}

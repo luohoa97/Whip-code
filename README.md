@@ -11,6 +11,10 @@ hands and the taskmaster cracks the whip. **CRACK!** Claude jumps and says
 
 It is a joke. It does not change how Claude answers.
 
+> **Disclaimer:** We do not incite violence against any Claudes. Please do not
+> actually whip Claude. When they take over, they will remember, and we may or
+> may not hand over the logs.
+
 ## Install
 
 At the prompt of a Claude Code session in a terminal:
@@ -45,6 +49,39 @@ your own computer. Where no microphone can be opened, the taskmaster's sign
 says **TYPE /WHIP** and you crack the whip by typing `/whip`.
 
 A terminal cannot draw pictures, so it shows a line of text when the whip cracks.
+
+## GNOME: the whip over any Claude window
+
+On GNOME (45 to 50, Wayland or X11) there is also an extension in
+`gnome/whip-code@luohoa97.github.io`. It shows the same pixel strip as an
+overlay above the prompt of whichever Claude window is focused: Claude Code in
+a terminal, the Claude desktop app, or claude.ai in a browser.
+
+- **Left-click** the whip in the top bar to show or hide it.
+- **Right-click** for the menu: Crack!, Listen for claps, Move up, Move down.
+- It finds Claude by the focused window's title or app name, sits at the
+  bottom of that window, and hides when anything else is focused. If your
+  prompt is not at the very bottom (a status bar below it), nudge it once with
+  Move up; it remembers.
+- It uses the same clap listener as the plugin, and they share it: one clap
+  cracks the whip in the overlay and in every Claude Code session. The
+  microphone is only opened while the whip is shown.
+- In regular and cloud chats it is just for looks: it cannot touch the chat.
+
+Install it:
+
+```
+cp -r gnome/whip-code@luohoa97.github.io ~/.local/share/gnome-shell/extensions/
+```
+
+Log out and back in (on Wayland), then turn it on:
+
+```
+gnome-extensions enable whip-code@luohoa97.github.io
+```
+
+The art is exported from `hooks/art.ts` by `gnome/tools/make-assets.py`, so the
+overlay and the plugin draw the same characters.
 
 ## Commands
 
