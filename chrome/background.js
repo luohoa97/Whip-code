@@ -110,8 +110,8 @@ chrome.runtime.onMessage.addListener((message, sender, reply) => {
     state().then(s => reply({shown: s.shown, listening: s.listening}));
     return true;
   }
-  if (message.type === 'clap') {
-    broadcast({type: 'crack'});
+  if (message.type === 'clap' || message.type === 'crack-request') {
+    crackEverywhere();
   } else if (message.type === 'mic-granted') {
     chrome.storage.local.set({listening: true, shown: true}).then(sync);
   } else if (message.type === 'mic-denied') {

@@ -153,6 +153,16 @@
   };
   setInterval(place, 500);
 
+  // Alt+Shift+W, caught on the page itself: Chrome's own shortcut is often left
+  // unassigned (unpacked installs, or another extension holding the keys).
+  addEventListener('keydown', event => {
+    if (event.altKey && event.shiftKey && !event.ctrlKey && !event.metaKey && event.code === 'KeyW') {
+      event.preventDefault();
+      event.stopPropagation();
+      chrome.runtime.sendMessage({type: 'crack-request'}).catch(() => crack());
+    }
+  }, true);
+
   chrome.runtime.onMessage.addListener(message => {
     if (message.type === 'crack') {
       crack();
