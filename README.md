@@ -68,13 +68,13 @@ a terminal, the Claude desktop app, or claude.ai in a browser.
   microphone is only opened while the whip is shown.
 - In regular and cloud chats it is just for looks: it cannot touch the chat.
 
-Install it:
+Install it from a clone of this repo:
 
 ```
-cp -r gnome/whip-code@luohoa97.github.io ~/.local/share/gnome-shell/extensions/
+./gnome/install.sh
 ```
 
-Log out and back in (on Wayland), then turn it on:
+Log out and back in once (on Wayland), then turn it on:
 
 ```
 gnome-extensions enable whip-code@luohoa97.github.io
