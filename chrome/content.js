@@ -24,7 +24,20 @@
   shadow.appendChild(stage);
   document.documentElement.appendChild(host);
 
-  const crackSound = new Audio(chrome.runtime.getURL('sounds/crack.wav'));
+  // clap-whip's own crack plus OpenWhip's five (MIT): a different one each time.
+  const SOUNDS = ['crack', 'whip-1', 'whip-2', 'whip-3', 'whip-4', 'whip-5']
+    .map(name => chrome.runtime.getURL(`sounds/${name}.wav`));
+  const COMBO_WINDOW = 1200; // ms: cracks closer together than this build a combo
+  const HIT_AT = 0.25; // s into the crack scene: the lash is out, about to land
+  let combo = 0;
+  let lastCrackAt = 0;
+
+  const comboBadge = document.createElement('div');
+  comboBadge.style.cssText = 'position:absolute;left:300px;top:6px;font:italic 900 26px/1 "Arial Black",Arial,sans-serif;' +
+    'color:#FFD84A;-webkit-text-stroke:2px #5A3A00;paint-order:stroke;opacity:0;transform-origin:50% 60%;' +
+    'transition:opacity .25s;';
+  stage.style.position = 'relative';
+  stage.appendChild(comboBadge);
 
   const isVisible = el => {
     const r = el.getBoundingClientRect();
@@ -107,17 +120,40 @@
   function crack() {
     if (!shown)
       return;
+    const now = performance.now();
+    const rapid = cracking > 0 && now - lastCrackAt < COMBO_WINDOW;
+    combo = now - lastCrackAt < COMBO_WINDOW ? combo + 1 : 1;
+    lastCrackAt = now;
     cracking += 1;
-    // A fresh drawing per crack, so its animations always play from the start.
+
+    // A fresh drawing per crack, so its animations always play from the start;
+    // mid-crack, skip the wind-up and go straight for the hit.
     stage.innerHTML = Art.crackScene(cracking);
+    stage.appendChild(comboBadge);
+    const svg = stage.querySelector('svg');
+    if (rapid && svg?.setCurrentTime)
+      svg.setCurrentTime(HIT_AT);
     host.dataset.state = 'crack';
-    if (document.visibilityState === 'visible' && document.hasFocus()) {
-      crackSound.currentTime = 0;
-      crackSound.play().catch(() => {});
+    host.dataset.combo = String(combo);
+
+    if (combo > 1) {
+      comboBadge.textContent = `x${combo}`;
+      comboBadge.style.opacity = '1';
+      comboBadge.animate([{transform: 'scale(1.6) rotate(-8deg)'}, {transform: 'scale(1) rotate(-8deg)'}], {duration: 160, easing: 'ease-out'});
     }
+
+    if (document.visibilityState === 'visible' && document.hasFocus()) {
+      // A new player each time, so fast cracks overlap instead of cutting each other off.
+      const sound = new Audio(SOUNDS[Math.floor(Math.random() * SOUNDS.length)]);
+      sound.volume = 0.9;
+      sound.play().catch(() => {});
+    }
+
     clearTimeout(crackTimer);
     crackTimer = setTimeout(() => {
       cracking = 0;
+      combo = 0;
+      comboBadge.style.opacity = '0';
       host.dataset.state = 'idle';
       lastIdle = '';
       renderIdle();
@@ -153,12 +189,16 @@
   };
   setInterval(place, 500);
 
+  let lastKeyAt = 0;
   // Alt+Shift+W, caught on the page itself: Chrome's own shortcut is often left
   // unassigned (unpacked installs, or another extension holding the keys).
   addEventListener('keydown', event => {
     if (event.altKey && event.shiftKey && !event.ctrlKey && !event.metaKey && event.code === 'KeyW') {
       event.preventDefault();
       event.stopPropagation();
+      if (performance.now() - lastKeyAt < 100)
+        return; // hold the keys for a flurry, at most ten a second
+      lastKeyAt = performance.now();
       chrome.runtime.sendMessage({type: 'crack-request'}).catch(() => crack());
     }
   }, true);

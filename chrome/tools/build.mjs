@@ -41,5 +41,7 @@ for (const size of [16, 32, 48, 128])
   execFileSync('rsvg-convert', ['-w', String(size), '-h', String(size), '/tmp/whip-icon.svg', '-o', `chrome/icons/icon${size}.png`]);
 
 mkdirSync('chrome/sounds', {recursive: true});
-copyFileSync('sounds/crack.wav', 'chrome/sounds/crack.wav');
+for (const name of ['crack', 'whip-1', 'whip-2', 'whip-3', 'whip-4', 'whip-5'])
+  copyFileSync(`sounds/${name}.wav`, `chrome/sounds/${name}.wav`);
+copyFileSync('sounds/OPENWHIP-NOTICE.md', 'chrome/sounds/OPENWHIP-NOTICE.md');
 console.log('built chrome/art.js, icons, sound');

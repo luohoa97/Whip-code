@@ -9,8 +9,9 @@ case "$(uname -m)" in
   x86_64|amd64) listener="$here/../helper/clapd-linux-x86_64" ;;
   *) echo "No prebuilt clap listener for $(uname -m): build helper/clapd-rs and copy it to $dest/bin/clapd" ;;
 esac
-mkdir -p "$dest/bin"
+mkdir -p "$dest/bin" "$dest/sounds"
 cp -R "$here/$uuid/." "$dest/"
+cp "$here/../sounds/"*.wav "$here/../sounds/OPENWHIP-NOTICE.md" "$dest/sounds/"
 if [ -n "$listener" ]; then
   cp "$listener" "$dest/bin/clapd"
   chmod +x "$dest/bin/clapd"

@@ -171,4 +171,15 @@ speech, typing and desk thumps are not.
 
 The mod, the pixel art and the Swift listener are by
 [sallamabubakr-lab](https://github.com/sallamabubakr-lab/clap-whip). This fork
-adds the Linux and Windows listener.
+adds the Linux and Windows listener, the Chrome and GNOME extensions, and five
+more crack sounds from [OpenWhip](https://github.com/GitFrog1111/OpenWhip)
+(MIT, see `sounds/OPENWHIP-NOTICE.md`); each crack picks one at random.
+
+## Whipping fast
+
+Crack again while a crack is still playing and the wind-up is skipped, so the
+whip lands straight away. In Chrome the sounds overlap and a combo counter
+(x2, x3, ...) counts them; holding Alt+Shift+W cracks ten times a second.
+Claps are slower on purpose: after hearing one, the listener ignores the
+microphone for 0.7 s, so the crack coming out of your speakers is never
+mistaken for the next clap.

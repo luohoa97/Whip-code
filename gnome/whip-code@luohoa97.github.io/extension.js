@@ -44,9 +44,9 @@ function isClaudeWindow(win) {
 
 /** The strip: every layer is the full drawing, stacked at one origin. */
 class Strip {
-    constructor(artDir, soundFile) {
+    constructor(artDir, soundFiles) {
         this._artDir = artDir;
-        this._soundFile = soundFile;
+        this._soundFiles = soundFiles;
         this._timers = new Set();
         this._crackId = 0;
         this.hint = false;
@@ -172,13 +172,19 @@ class Strip {
 
     /** One crack, on the original's timings: wind-up, lash, CRACK!, a very motivated critter. */
     crack(withSound) {
-        if (withSound && this._soundFile) {
+        if (withSound && this._soundFiles.length) {
+            // clap-whip's own crack plus OpenWhip's five (MIT): a different one each time.
+            const file = this._soundFiles[Math.floor(Math.random() * this._soundFiles.length)];
             try {
-                global.display.get_sound_player().play_from_file(this._soundFile, 'Whip crack', null);
+                global.display.get_sound_player().play_from_file(file, 'Whip crack', null);
             } catch (e) {
                 // No sound is fine.
             }
         }
+
+        // Mid-crack, skip the wind-up and go straight for the hit, so fast cracks land fast.
+        const skip = this._crackId !== 0 ? 200 : 0;
+        const at = (ms, fn) => (ms - skip <= 0 ? fn() : this._after(ms - skip, fn));
 
         this._stopAll();
         const id = ++this._crackId;
@@ -189,9 +195,13 @@ class Strip {
         this._twitch.opacity = 0;
 
         // 0 to 0.2 s: the wind-up swings over the taskmaster's head.
-        this._windup.opacity = 255;
-        this._windup.rotation_angle_z = 14;
-        this._windup.ease({rotation_angle_z: -10, duration: 200, mode: Clutter.AnimationMode.EASE_IN_QUAD});
+        this._windup.opacity = 0;
+        this._lash.opacity = 0;
+        if (!skip) {
+            this._windup.opacity = 255;
+            this._windup.rotation_angle_z = 14;
+            this._windup.ease({rotation_angle_z: -10, duration: 200, mode: Clutter.AnimationMode.EASE_IN_QUAD});
+        }
         this._masterBox.ease({
             translation_x: 2 * S, translation_y: -2 * S, duration: 300, mode: Clutter.AnimationMode.LINEAR,
             onComplete: () => this._masterBox.ease({
@@ -201,14 +211,14 @@ class Strip {
         });
 
         // 0.2 s: the lash flies across the strip.
-        this._after(200, () => {
+        at(200, () => {
             this._windup.opacity = 0;
             this._lash.opacity = 255;
             this._lash.ease({opacity: 0, delay: 200, duration: 100, mode: Clutter.AnimationMode.LINEAR});
         });
 
         // 0.3 s: the hit. Flash, jump, sparks, CRACK!
-        this._after(300, () => {
+        at(300, () => {
             this._flash.opacity = 190;
             this._flash.ease({opacity: 0, delay: 80, duration: 1, mode: Clutter.AnimationMode.LINEAR});
             this._critterBox.ease({
@@ -234,13 +244,13 @@ class Strip {
         });
 
         // 0.45 s: the critter answers.
-        this._after(450, () => (this._okay.opacity = 255));
+        at(450, () => (this._okay.opacity = 255));
 
         // 0.5 s: the whip drops back to rest.
-        this._after(500, () => (this._rest.opacity = 255));
+        at(500, () => (this._rest.opacity = 255));
 
         // 0.57 s to 2.57 s: frantic scurrying on the spot, and sweat.
-        this._after(570, () => {
+        at(570, () => {
             let step = 0;
             this._every(50, () => {
                 const [x, y] = SCURRY[step % SCURRY.length];
@@ -252,7 +262,7 @@ class Strip {
                 return false;
             });
         });
-        SWEAT.forEach(([dx], i) => this._after(600 + i * 180, () => {
+        SWEAT.forEach(([dx], i) => at(600 + i * 180, () => {
             const drop = this._sweat[i];
             drop.set_translation(0, 0, 0);
             drop.opacity = 255;
@@ -402,8 +412,10 @@ export default class WhipCodeExtension extends Extension {
         this._settingsFile = GLib.build_filenamev([GLib.get_user_config_dir(), 'whip-code', 'gnome.json']);
         this._offset = this._loadOffset();
 
-        const sound = Gio.File.new_for_path(GLib.build_filenamev([this.path, 'sounds', 'crack.wav']));
-        this._strip = new Strip(GLib.build_filenamev([this.path, 'art']), sound);
+        const sounds = ['crack', 'whip-1', 'whip-2', 'whip-3', 'whip-4', 'whip-5']
+            .map(name => Gio.File.new_for_path(GLib.build_filenamev([this.path, 'sounds', `${name}.wav`])))
+            .filter(file => file.query_exists(null));
+        this._strip = new Strip(GLib.build_filenamev([this.path, 'art']), sounds);
         Main.layoutManager.uiGroup.add_child(this._strip.actor);
 
         this._clapd = new ClapListener(GLib.build_filenamev([this.path, 'bin', 'clapd']), line => this._onLine(line));

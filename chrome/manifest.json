@@ -17,7 +17,7 @@
     "run_at": "document_idle"
   }],
   "web_accessible_resources": [{
-    "resources": ["sounds/crack.wav"],
+    "resources": ["sounds/*.wav"],
     "matches": ["https://claude.ai/*"]
   }],
   "commands": {

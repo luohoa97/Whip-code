@@ -11,6 +11,8 @@ const status = atom({ plugin: 'clap-whip', key: 'status' } as const, 'starting' 
 const HELP =
   'Clap and the taskmaster cracks the whip. /whip cracks it by hand, /whip off and /whip on switch clap listening (for every session), /whip sensitivity 1-10 sets how loud a clap must be (10 hears soft claps; 4 is the default).'
 
+const SOUNDS = ['crack', 'whip-1', 'whip-2', 'whip-3', 'whip-4', 'whip-5'].map(name => `sounds/${name}.wav`)
+
 let cracks = 0
 
 /** Plays one whip crack on the strip, with its sound when this session is the one that heard the clap. */
@@ -19,7 +21,9 @@ async function whip($: EngineInterface, hasSound: boolean) {
   const mine = cracks
   await update($, crack, () => mine)
   if (hasSound) {
-    void $.audio.play({ asset: 'sounds/crack.wav' }).catch(() => undefined)
+    // clap-whip's own crack plus OpenWhip's five (MIT): a different one each time.
+    const sound = SOUNDS[Math.floor(Math.random() * SOUNDS.length)] ?? 'sounds/crack.wav'
+    void $.audio.play({ asset: sound }).catch(() => undefined)
   }
   $.clock.after(CRACK_SECONDS * 1000, () => {
     void update($, crack, now => (now === mine ? 0 : now)).catch(() => undefined)
